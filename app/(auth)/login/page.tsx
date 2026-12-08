@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { track } from '@/lib/track'
@@ -9,6 +9,11 @@ export default function LoginPage() {
   const router = useRouter()
   const supabase = createClient()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
+
+  // ปุ่ม "เริ่มทดลองฟรี" จากหน้า public ส่ง ?mode=signup มา — เปิดฟอร์มสมัครให้เลย
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup')
+  }, [])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -66,7 +71,7 @@ export default function LoginPage() {
 
         <div className="card card-pad" style={{ borderRadius: 20 }}>
           <h2 style={{ fontWeight: 700, fontSize: 22, color: '#1C1A15', marginBottom: 6 }}>
-            {mode === 'login' ? 'เข้าสู่ระบบ' : 'สมัครทดลองฟรี 15 วัน'}
+            {mode === 'login' ? 'เข้าสู่ระบบ' : 'สมัครทดลองฟรี 7 วัน'}
           </h2>
           <p style={{ fontSize: 14, color: '#8E8676', marginBottom: 24 }}>
             {mode === 'login' ? 'ยินดีต้อนรับกลับ' : 'ไม่ต้องใช้บัตรเครดิต · ปลดล็อกทั้งระบบทันที'}

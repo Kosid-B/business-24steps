@@ -84,7 +84,7 @@ export default function Sidebar() {
       <div style={{ marginTop: 'auto', paddingTop: 12 }}>
         {open && state.plan === 'free' && (
           <div style={{ background: '#FBEAE3', border: '1px solid #f0c4b4', borderRadius: 14, padding: '13px 14px', marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#1C1A15' }}>ทดลองฟรี เหลือ 15 วัน</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#1C1A15' }}>กำลังทดลองใช้ฟรี</div>
             <Link href="/membership" style={{ display: 'block', marginTop: 9, width: '100%', textAlign: 'center', minHeight: 38, lineHeight: '38px', borderRadius: 9, background: '#E8623D', color: '#fff', fontWeight: 600, fontSize: 13.5, textDecoration: 'none' }}>
               สมัครสมาชิก
             </Link>

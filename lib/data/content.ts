@@ -76,7 +76,7 @@ export const MENTORS: Mentor[] = [
 ]
 
 export const PLANS: PlanOption[] = [
-  { id: 'free', name: 'ทดลองใช้', monthlyPrice: 0, yearlyPrice: 0, tagline: 'ปลดล็อกทั้งระบบ 15 วัน',
+  { id: 'free', name: 'ทดลองใช้', monthlyPrice: 0, yearlyPrice: 0, tagline: 'ปลดล็อกทั้งระบบ 7 วัน',
     features: ['เข้าถึงครบทั้ง 24 ก้าว', 'เวิร์กชีตและบทเรียนทั้งหมด', 'AI แผนธุรกิจอัตโนมัติ'], hours: 0, seats: 1, cta: 'กำลังทดลองใช้' },
   { id: 'starter', name: 'เริ่มต้น', monthlyPrice: 790, yearlyPrice: 6900, tagline: 'AI ผู้ช่วยครบ ยกเลิกได้ทุกเมื่อ',
     features: ['ครบทั้ง 24 ก้าว + AI แผนธุรกิจ', 'บทเรียนและบทความทั้งหมด', 'จับคู่ธุรกิจ (Business Matching)', 'consult เสริมได้ ฿1,200/ชม.'], hours: 0, seats: 1, cta: 'เลือกแผนนี้' },

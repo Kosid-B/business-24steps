@@ -17,8 +17,20 @@ function anonId(): string {
   }
 }
 
+// crawler ที่รัน JS (Googlebot ฯลฯ) จะได้ anon_id ใหม่ทุกครั้ง ทำให้ยอดผู้เข้าชมเฟ้อ — ไม่นับ
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|facebookexternalhit|vercel-screenshot/i
+
+function isBot(): boolean {
+  try {
+    return navigator.webdriver === true || BOT_UA.test(navigator.userAgent || '')
+  } catch {
+    return false
+  }
+}
+
 export function trackAnon(event: string, props: Record<string, unknown> = {}) {
   if (typeof window === 'undefined') return
+  if (isBot()) return
   try {
     fetch(FN, {
       method: 'POST',

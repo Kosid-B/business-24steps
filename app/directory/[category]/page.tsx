@@ -91,7 +91,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           <div style={{ fontWeight: 700, fontSize: 18 }}>พร้อมจับคู่กับ{cat.th}เหล่านี้แล้วหรือยัง?</div>
           <div style={{ fontSize: 14, opacity: .9, marginTop: 2 }}>สมัคร Business Intelligent เพื่อดูรายละเอียดและส่งคำขอจับคู่โดยตรง</div>
         </div>
-        <Link href="/login" style={{ background: '#fff', color: '#0F5536', fontWeight: 700, fontSize: 15, padding: '12px 22px', borderRadius: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}>เริ่มฟรี 7 วัน →</Link>
+        <Link href="/login?mode=signup" style={{ background: '#fff', color: '#0F5536', fontWeight: 700, fontSize: 15, padding: '12px 22px', borderRadius: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}>เริ่มฟรี 7 วัน →</Link>
       </div>
     </>
   )

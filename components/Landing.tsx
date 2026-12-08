@@ -90,7 +90,7 @@ export default function Landing() {
 
           <div className="flex flex-col items-center">
             <Link
-              href="/login"
+              href="/login?mode=signup"
               onClick={() => trackAnon('cta_click', { loc: 'hero' })}
               className="group relative px-8 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg transition-all hover:scale-105 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
             >
@@ -208,7 +208,7 @@ export default function Landing() {
                 <div className={`text-xl font-bold mb-2 ${verdict.tone}`}>{verdict.title}</div>
                 <p className="text-slate-400 text-sm mb-6 leading-relaxed">{verdict.desc}</p>
                 <Link
-                  href="/login"
+                  href="/login?mode=signup"
                   onClick={() => trackAnon('cta_click', { loc: 'audit', score })}
                   className="inline-block w-full px-6 py-3.5 rounded-lg font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all hover:scale-[1.02] shadow-[0_0_20px_rgba(245,158,11,0.35)]"
                 >
@@ -248,7 +248,7 @@ export default function Landing() {
                   ))}
                 </ul>
                 <Link
-                  href="/login"
+                  href="/login?mode=signup"
                   onClick={() => trackAnon('cta_click', { loc: 'pricing', tier: p.id })}
                   className={`text-center px-5 py-3 rounded-lg font-bold transition-all ${p.highlight ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'border border-slate-700 hover:border-slate-500 text-white'}`}
                 >

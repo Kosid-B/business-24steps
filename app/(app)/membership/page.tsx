@@ -135,7 +135,7 @@ export default function MembershipPage() {
   }
 
   function priceDisplay(plan: PlanOpt) {
-    if (plan.id === 'free') return { main: 'ฟรี', sub: '15 วัน' }
+    if (plan.id === 'free') return { main: 'ฟรี', sub: '7 วัน' }
     if (billing === 'monthly') return { main: `฿${plan.monthlyPrice.toLocaleString()}`, sub: '/เดือน' }
     const perMonth = Math.round(plan.yearlyPrice / 12)
     return { main: `฿${plan.yearlyPrice.toLocaleString()}`, sub: `/ปี · ≈ ฿${perMonth.toLocaleString()}/เดือน` }
