@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const project = process.env.BILLING_QA_SUPABASE_URL
   if (process.env.BILLING_SANDBOX_ENABLED !== 'true' || !key?.startsWith('sk_test_') ||
       !origin || !project || project !== process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      project === 'https://vilpnuccpcxhathttzuh.supabase.co') {
+      project !== 'https://cujtebhtiayeeqndesxh.supabase.co') {
     return NextResponse.json({ error: 'Checkout disabled' }, { status: 503 })
   }
   if (request.headers.get('origin') !== origin) return NextResponse.json({error:'Forbidden'}, {status:403})
@@ -36,10 +36,19 @@ export async function POST(request: Request) {
       p.recurring?.interval !== 'month' || p.recurring?.interval_count !== 1) {
     return NextResponse.json({error:'Price validation failed'}, {status:503})
   }
+  const vatId = process.env.STRIPE_TEST_VAT_RATE_ID
+  if (!vatId || !/^txr_[a-zA-Z0-9]+$/.test(vatId)) return NextResponse.json({error:'VAT configuration missing'}, {status:503})
+  const vatResponse = await fetch('https://api.stripe.com/v1/tax_rates/'+vatId,{headers,cache:'no-store'})
+  const vat = await vatResponse.json()
+  if (!vatResponse.ok || vat.livemode !== false || vat.active !== true || vat.inclusive !== false || vat.percentage !== 7 || vat.country !== 'TH') {
+    return NextResponse.json({error:'VAT validation failed'}, {status:503})
+  }
   // Require a separately verified fulfillment deployment before creating sessions.
   if (process.env.BILLING_QA_FULFILLMENT_VERIFIED !== 'true') return NextResponse.json({error:'Fulfillment not ready'}, {status:503})
   const params = new URLSearchParams({
     mode:'subscription', 'line_items[0][price]':price, 'line_items[0][quantity]':'1',
+    'subscription_data[default_tax_rates][0]':vatId, 'automatic_tax[enabled]':'false',
+    billing_address_collection:'required',
     client_reference_id:user.id, 'metadata[member_id]':user.id,
     'subscription_data[metadata][member_id]':user.id,
     success_url:origin+'/membership?checkout=returned',
