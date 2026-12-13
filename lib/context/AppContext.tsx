@@ -37,19 +37,19 @@ export function AppProvider({ children, userId, userEmail, userName }: {
       try {
         const { data } = await supabase
           .from('members')
-          .select('state')
+          .select('state,plan,hours')
           .eq('id', userId)
           .maybeSingle()
         if (data?.state) {
-          setState({ ...defaultState(), ...data.state })
+          setState({ ...defaultState(), ...data.state, plan: data.plan === 'monthly' || data.plan === 'yearly' ? data.plan : 'free', hours: Number(data.hours) || 0 })
         } else {
-          const local = localStorage.getItem(LOCAL_KEY)
-          const base = local ? { ...defaultState(), ...JSON.parse(local) } : defaultState()
+          const local = localStorage.getItem(LOCAL_KEY + ':' + userId)
+          const base = local ? { ...defaultState(), ...JSON.parse(local), plan: 'free' as const, hours: 0 } : defaultState()
           setState({ ...base, account: { ...base.account, email: userEmail, name: userName } })
         }
       } catch {
-        const local = localStorage.getItem(LOCAL_KEY)
-        const base = local ? { ...defaultState(), ...JSON.parse(local) } : defaultState()
+        const local = localStorage.getItem(LOCAL_KEY + ':' + userId)
+        const base = local ? { ...defaultState(), ...JSON.parse(local), plan: 'free' as const, hours: 0 } : defaultState()
         setState({ ...base, account: { ...base.account, email: userEmail, name: userName } })
       } finally {
         setLoading(false)
@@ -60,16 +60,14 @@ export function AppProvider({ children, userId, userEmail, userName }: {
 
   const persist = useCallback(async (next: AppState) => {
     setState(next)
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next))
+    localStorage.setItem(LOCAL_KEY + ':' + userId, JSON.stringify(next))
     try {
       await supabase.from('members').upsert({
         id: userId,
         email: next.account?.email || userEmail || null,
         name: next.account?.name || userName || null,
-        plan: next.plan,
-        hours: next.hours,
         venture_name: next.venture?.name || null,
-        state: next,
+        state: { ...next, plan: 'free', hours: 0 },
         updated_at: new Date().toISOString(),
       })
     } catch { /* ignore — local already saved */ }
@@ -99,10 +97,15 @@ export function AppProvider({ children, userId, userEmail, userName }: {
     await persist({ ...state, account: { ...state.account, ...patch } })
   }, [state, persist])
 
-  const upgradePlan = useCallback(async (plan: AppState['plan']) => {
-    const hours = plan === 'monthly' ? 2 : plan === 'yearly' ? 24 : 0
-    await persist({ ...state, plan, hours })
-  }, [state, persist])
+  // Legacy payment UI may request a refresh, never grant a plan itself.
+  const upgradePlan = useCallback(async (_plan: AppState['plan']) => {
+    const { data, error } = await supabase.from('members')
+      .select('plan,hours').eq('id', userId).single()
+    if (error || !data) throw new Error('Unable to verify membership')
+    const plan = data.plan === 'monthly' || data.plan === 'yearly' ? data.plan : 'free'
+    setState(prev => ({ ...prev, plan, hours: Number(data.hours) || 0 }))
+    if (plan !== _plan) throw new Error('Payment entitlement not yet confirmed')
+  }, [supabase, userId])
 
   const addNotif = useCallback((notif: Omit<AppState['notifs'][0], 'id' | 'read' | 'createdAt'>) => {
     const n = { ...notif, id: Date.now().toString(), read: false, createdAt: new Date().toISOString() }
